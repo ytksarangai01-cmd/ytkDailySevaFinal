@@ -442,9 +442,9 @@ export function EntriesTable({
         <table className="w-full text-left border-collapse">
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id} className="border-b border-border/50 bg-muted/30">
+              <tr key={headerGroup.id} className="border-b border-[#24445E] bg-[#142C40]">
                 {headerGroup.headers.map(header => (
-                  <th key={header.id} className="px-5 py-3.5 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  <th key={header.id} className="px-5 py-3.5 text-xs font-bold text-[#FAEEE5]/65 uppercase tracking-wider">
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
                 ))}
@@ -456,8 +456,10 @@ export function EntriesTable({
               <tr 
                 key={row.id} 
                 className={cn(
-                  "group transition-all hover:bg-accent/30 border-b border-border/40 last:border-0",
-                  row.original.is_pinned ? "bg-amber-50/40 dark:bg-amber-950/10" : ""
+                  "group transition-all border-b border-[#EDE2D7] last:border-0",
+                  row.index % 2 === 0 ? "bg-white" : "bg-[#FAEEE5]",
+                  "hover:bg-[#F0E2D6]",
+                  row.original.is_pinned ? "bg-[#E9DEC8] hover:bg-[#E4D6BC]" : ""
                 )}
               >
                 {row.getVisibleCells().map(cell => (

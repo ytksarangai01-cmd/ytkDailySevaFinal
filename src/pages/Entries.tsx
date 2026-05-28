@@ -30,6 +30,7 @@ import { PreviewEntryDialog } from "@/components/PreviewEntryDialog";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { randomUUID } from "@/lib/uuid";
 import { useSyncReload } from "@/context/SyncContext";
+import { prepareTasksForSave } from "@/lib/entryTask";
 interface SearchableSelectProps {
   options: { value: string; label: string }[];
   value: string;
@@ -227,11 +228,13 @@ export default function EntriesPage() {
   }, [entries, filterPerson, filterProject, filterSevakSeva, filterSeva, search, profilesById, projectsById, sevakSevasById, sevasById]);
 
   // Steps definitions for progress bar
+  const preparedTasks = useMemo(() => prepareTasksForSave(tasks), [tasks]);
+
   const steps = [
     { id: 'info', label: 'Entry Info', isCompleted: !!assignTo },
-    { id: 'tasks', label: 'Tasks', isCompleted: tasks.length > 0 && tasks.some(t => t.text.trim() !== "") },
+    { id: 'tasks', label: 'Tasks', isCompleted: preparedTasks.length > 0 },
     { id: 'time', label: 'Time Tracking', isCompleted: (!!startDate && !!endDate) || tasks.some(t => t.work_entries && t.work_entries.some(we => we.start_time && we.end_time)) },
-    { id: 'review', label: 'Review', isCompleted: !!assignTo && tasks.some(t => t.text.trim() !== "") }
+    { id: 'review', label: 'Review', isCompleted: !!assignTo && preparedTasks.length > 0 }
   ];
 
   const handleStepClick = (stepId: 'info' | 'tasks' | 'time' | 'review') => {
@@ -319,7 +322,7 @@ export default function EntriesPage() {
     }
     const myRole: "admin" | "user" | "sub_user" = isAdmin ? "admin" : isUser ? "user" : "sub_user";
     
-    const activeTasks = tasks.filter(t => t.text.trim() !== "");
+    const activeTasks = prepareTasksForSave(tasks);
     const formattedTask = activeTasks.length > 0 ? formatTasks(activeTasks) : null;
 
     let finalStartDate = startDate || null;
@@ -881,10 +884,10 @@ export default function EntriesPage() {
                         </Button>
                       </div>
 
-                      {showValidationErrors && !tasks.some(t => t.text.trim() !== "") && (
+                      {showValidationErrors && preparedTasks.length === 0 && (
                         <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-xs font-medium flex items-center gap-2 animate-in fade-in duration-200">
                           <AlertCircle className="h-4 w-4 shrink-0" />
-                          <span>At least one active task is required.</span>
+                          <span>Add at least one task detail (name, subtask, time, issue, or location).</span>
                         </div>
                       )}
 
@@ -1383,7 +1386,7 @@ export default function EntriesPage() {
                         project_id: projectId || null,
                         sevak_seva_id: sevakSevaId || null,
                         seva_type_id: sevaId || null,
-                        task: formatTasks(tasks),
+                        task: formatTasks(preparedTasks),
                         start_time: startTime || null,
                         end_time: endTime || null,
                         total_hours: computeHours(startTime, endTime),
@@ -1406,6 +1409,12 @@ export default function EntriesPage() {
                         setShowValidationErrors(true);
                         handleStepClick('info');
                         toast.error("Please select an assignee.");
+                        return;
+                      }
+                      if (preparedTasks.length === 0) {
+                        setShowValidationErrors(true);
+                        handleStepClick('tasks');
+                        toast.error("Please add at least one meaningful task.");
                         return;
                       }
                       save();
