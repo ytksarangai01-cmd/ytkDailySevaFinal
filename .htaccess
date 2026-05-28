@@ -1,0 +1,8 @@
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve built frontend by default from /dist/ when root is opened.
+    RewriteRule ^$ /ytkdailyseva-CC/dist/ [R=302,L]
+</IfModule>
